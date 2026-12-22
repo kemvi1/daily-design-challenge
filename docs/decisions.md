@@ -11,3 +11,8 @@
 | 2026-12-22 | Problem pool, pre-written briefs and reviewer notes stay out of the public repo | The repo is public; the brief requires revealing one challenge at a time |
 | 2026-12-22 | Briefs pre-written; coach = "A+" (claude.ai Project, copy/paste one packet a day); API coach later | Lowest token cost; keep coach step swappable |
 | 2026-12-22 | Claude Code and Codex both build the site | Owner correction to the brief |
+| 2026-12-22 | Supabase via the Vercel Marketplace integration; env vars synced by Vercel | One account, no keys copied by hand |
+| 2026-12-22 | Email-link sign-in (no passwords) | Simplest secure login for one user |
+| 2026-12-22 | Briefs reach users only as snapshots copied into their own attempt rows; `challenges` has no client access | Keeps the pool hidden even from the learner |
+| 2026-12-22 | Critiques are insert-only rows; closed attempts are read-only (DB trigger + RLS) | Spec §2 "real stopping point" and §7 "original grade stays visible" |
+| 2026-12-22 | Schema changes go in `supabase/migrations/`, applied with `npx supabase db push --db-url "$POSTGRES_URL_NON_POOLING"` | One way to change the database for both agents |
