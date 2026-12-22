@@ -20,3 +20,6 @@
 | 2026-12-22 | 30 briefs mapped to themes (4–5 each), theme_order ≈ difficulty band; stored only in the database and in gitignored `private/` | Brief pool stays hidden; `scripts/load-briefs.py` reloads them |
 | 2026-12-22 | Coach persona "Rex": hype voice, strict scores | Owner's choice; spec §7–§8 standard kept |
 | 2026-12-22 | Reviewer notes readable only after closing (`get_reviewer_notes()`) | For the coach packet, never before the attempt |
+| 2026-12-22 | Coach panel lives at `/coach/[attemptId]` (component `CoachPanel`); the Today page's "Copy for coach" slot should link there | Keeps part 4 separate from Codex's Today page |
+| 2026-12-22 | Rex replies end with a fixed `SCORECARD` block; the app parses it and recomputes totals from the checks | Reliable scores even if Rex's arithmetic slips |
+| 2026-12-22 | `npm test` runs pure-logic tests in `tests/` with Node's built-in test runner | No extra test framework needed |
