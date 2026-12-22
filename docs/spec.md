@@ -60,6 +60,11 @@ favouring an interesting decision and honest evidence over polish.
 - **Missed day:** that day's challenge is not lost and nothing piles up. It
   moves to the **end of the queue** and is done after everything else. The
   next day continues normally with its own theme.
+- **How today's challenge is picked** (implemented in `get_today()`): the next
+  unused challenge of today's theme; if that theme has none left, the oldest
+  missed challenge; then any unused challenge; otherwise the cycle is complete.
+  A day opened but never started counts as missed. A day started but not
+  closed is archived when the date changes (it still counts as a worked session).
 - **Streak:** consecutive local dates with a completed (closed) session.
   Missing a date resets it. The streak is shown on the dashboard only; it never
   affects grades.
@@ -283,6 +288,13 @@ reflection, time spent, critique. A redo is a separate version linked to its ori
   and renders the scorecard. Use a new chat per day to save tokens. The
   copy packet must be compact: brief summary + worksheet answers + links, not
   the whole history.
+- **The coach is "Rex"**: playful and hype, treats each challenge like a game,
+  loud about streaks and wins, watches the 2-hour cap like a teammate rather
+  than a drill sergeant. Rex's voice is used for kickoffs, timer nudges, the
+  close and streak celebrations. **The critique keeps the §7–§8 standard:**
+  Rex delivers it in his voice, but scores, deductions and the biggest risk are
+  exactly as strict, and hype never raises a score. Rex announces the brief's
+  own constraints; he never invents extra rules.
 - **Later option "C":** design the coach step as a swappable piece so it can
   later call the Claude API from inside the app (≈ cents per critique) without
   a rewrite.
