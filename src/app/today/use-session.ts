@@ -1,0 +1,228 @@
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import {
+  elapsed,
+  limit,
+  localDate,
+  stageAt,
+  type Attempt,
+  type Artifact,
+} from "@/lib/session";
+
+type Edit = Partial<Pick<Attempt, "worksheet" | "self_score" | "artifacts">>;
+export type Controls = {
+  start: () => void;
+  change: (edit: Edit) => void;
+  attach: (item: Artifact) => void;
+  pause: (reason: string) => void;
+  resume: () => void;
+  close: () => void;
+  save: () => void;
+};
+export function useSession() {
+  const [view, setView] = useState<{
+    row: Attempt;
+    seconds: number;
+    note: string;
+    controls: Controls;
+    locked: boolean;
+  }>();
+  const [message, setMessage] = useState("Loading today’s challenge…");
+  useEffect(() => {
+    const db = createClient();
+    const date = localDate();
+    let stopped = false,
+      busy = false,
+      pending = false,
+      dirty = false,
+      conflict = false;
+    let row: Attempt;
+    let note = "";
+    let retryAt = 0;
+    let debounce: number, interval: number;
+    function render() {
+      if (!stopped)
+        setView({
+          row,
+          seconds: elapsed(row, Date.now()),
+          note,
+          controls,
+          locked:
+            conflict ||
+            row.status !== "in_progress" ||
+            elapsed(row, Date.now()) >= limit,
+        });
+    }
+    function today() {
+      if (localDate() === date) return true;
+      window.location.reload();
+      return false;
+    }
+    async function start() {
+      if (busy || !today()) return;
+      busy = true;
+      note = "Starting…";
+      render();
+      const { data, error } = await db.rpc("start_attempt", {
+        p_attempt: row.id,
+      });
+      busy = false;
+      if (error || !data) note = "Couldn’t start. Try again.";
+      else {
+        row = data;
+        note = "";
+      }
+      tick();
+    }
+    // Send only one snapshot at a time. Edits made during a request stay in
+    // the draft and the next write uses the returned database revision.
+    async function save() {
+      if (stopped || conflict || !row.started_at || !today()) return;
+      if (busy) {
+        pending = true;
+        return;
+      }
+      busy = true;
+      window.clearTimeout(debounce);
+      const snapshot = row;
+      const { worksheet, artifacts, self_score, pauses, status } = snapshot;
+      const active_seconds = elapsed(snapshot, Date.now());
+      note = "Saving…";
+      render();
+      const { data, error } = await db
+        .from("attempts")
+        .update({
+          worksheet,
+          artifacts,
+          self_score,
+          pauses,
+          status,
+          active_seconds,
+        })
+        .eq("id", row.id)
+        .eq("updated_at", row.updated_at)
+        .select("updated_at")
+        .maybeSingle();
+      busy = false;
+      if (error) {
+        retryAt = Date.now() + 5000;
+        dirty = true;
+        note = "Save failed. Retrying…";
+      } else if (!data) {
+        conflict = true;
+        note = "Session changed elsewhere. Reload to see the saved version.";
+      } else {
+        retryAt = 0;
+        dirty = row !== snapshot;
+        row = {
+          ...row,
+          updated_at: data.updated_at,
+          active_seconds: Math.max(row.active_seconds, active_seconds),
+        };
+        note = dirty ? "Unsaved changes" : "Saved";
+      }
+      render();
+      if (pending && (!data || status !== "closed" || dirty)) {
+        pending = false;
+        void save();
+      }
+    }
+    function transition(
+      status: "paused" | "closed" | "in_progress",
+      reason = "",
+    ) {
+      if (
+        conflict ||
+        !today() ||
+        !["paused", "in_progress"].includes(row.status)
+      )
+        return;
+      const now = Date.now(),
+        stamp = new Date(now).toISOString();
+      const seconds = elapsed(row, now);
+      if (seconds >= limit) status = "closed";
+      const pauses =
+        status === "paused"
+          ? [...row.pauses, { start: stamp, end: null, reason }]
+          : row.pauses.map((p) => (p.end ? p : { ...p, end: stamp }));
+      row = { ...row, status, pauses, active_seconds: seconds };
+      dirty = true;
+      render();
+      void save();
+    }
+    function change(edit: Edit) {
+      if (
+        conflict ||
+        row.status !== "in_progress" ||
+        elapsed(row, Date.now()) >= limit ||
+        !today()
+      )
+        return;
+      row = { ...row, ...edit };
+      dirty = true;
+      note = "Unsaved changes";
+      render();
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(save, 500);
+    }
+    const controls: Controls = {
+      start,
+      change,
+      attach: (item) => {
+        change({ artifacts: [...row.artifacts, item] });
+        if (dirty) void save();
+      },
+      pause: (reason) => transition("paused", reason),
+      resume: () => transition("in_progress"),
+      close: () => transition("closed"),
+      save,
+    };
+    function tick() {
+      if (stopped || !today() || conflict) return;
+      const seconds = elapsed(row, Date.now());
+      if (row.status === "in_progress" && seconds >= limit) {
+        transition("closed");
+        return;
+      }
+      if (
+        !busy &&
+        Date.now() >= retryAt &&
+        (retryAt > 0 ||
+          (row.status === "in_progress" &&
+            (seconds - row.active_seconds >= 15 ||
+              stageAt(seconds) !== stageAt(row.active_seconds))))
+      )
+        void save();
+      render();
+    }
+    function flush() {
+      if (!row) return;
+      if (!document.hidden) tick();
+      else if (dirty && !busy) void save();
+    }
+    async function load() {
+      const { data, error } = await db.rpc("get_today", { p_local_date: date });
+      if (stopped) return;
+      if (error) {
+        setMessage("Couldn’t load today’s challenge. Reload to try again.");
+        return;
+      }
+      if (!data?.id) {
+        setMessage("Cycle complete!");
+        return;
+      }
+      row = data;
+      tick();
+      interval = window.setInterval(tick, 1000);
+    }
+    void load();
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      stopped = true;
+      window.clearInterval(interval);
+      window.clearTimeout(debounce);
+      document.removeEventListener("visibilitychange", flush);
+    };
+  }, []);
+  return { view, message };
+}
