@@ -53,8 +53,10 @@ export function useSession() {
             elapsed(row, Date.now()) >= limit,
         });
     }
+    // After midnight, reload only a challenge that hasn't started. A running,
+    // paused or closed session stays on screen so late sessions can finish.
     function today() {
-      if (localDate() === date) return true;
+      if (localDate() === date || row?.status !== "assigned") return true;
       window.location.reload();
       return false;
     }
@@ -201,6 +203,25 @@ export function useSession() {
       else if (dirty && !busy) void save();
     }
     async function load() {
+      // A session started before midnight and touched in the last two hours
+      // continues instead of being archived by today's assignment.
+      const { data: late } = await db
+        .from("attempts")
+        .select("*")
+        .eq("local_date", localDate(new Date(Date.now() - 864e5)))
+        .in("status", ["in_progress", "paused"])
+        .maybeSingle();
+      if (stopped) return;
+      if (
+        late &&
+        Date.now() - Date.parse(late.updated_at) < limit * 1000 &&
+        elapsed(late, Date.now()) < limit
+      ) {
+        row = late;
+        tick();
+        interval = window.setInterval(tick, 1000);
+        return;
+      }
       const { data, error } = await db.rpc("get_today", { p_local_date: date });
       if (stopped) return;
       if (error) {
