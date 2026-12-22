@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Attempt, Artifact } from "@/lib/session";
@@ -16,11 +17,25 @@ const templates = [
   "How might we help [person] reach [goal] while respecting [constraint]?",
   "If I change [one thing], I expect [observable behavior]. I would reconsider if [contrary evidence].",
 ];
-type Props = { row: Attempt; controls: Controls; locked: boolean };
-function Attachments({ row, controls, locked }: Props) {
+type Props =
+  | {
+      row: Pick<Attempt, "worksheet" | "artifacts"> &
+        Partial<Pick<Attempt, "self_score">>;
+      locked: true;
+      controls?: never;
+      token?: string;
+    }
+  | {
+      token?: never;
+      row: Attempt;
+      controls: Controls;
+      locked: boolean;
+    };
+function Attachments({ row, controls, locked, token }: Props) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   async function upload(file: File) {
+    if (locked) return;
     if (file.size > 25 * 1024 * 1024) {
       setStatus("Choose a file up to 25 MB.");
       return;
@@ -65,9 +80,18 @@ function Attachments({ row, controls, locked }: Props) {
           className="flex flex-wrap items-center justify-between gap-2"
         >
           {"path" in item ? (
-            <button onClick={() => download(item)}>
-              Download {item.label}
-            </button>
+            token ? (
+              <a
+                href={`/s/${token}/file?path=${encodeURIComponent(item.path)}`}
+                rel="noreferrer"
+              >
+                Download {item.label}
+              </a>
+            ) : (
+              <button onClick={() => download(item)}>
+                Download {item.label}
+              </button>
+            )
           ) : (
             <a
               href={/^https?:\/\//i.test(item.url) ? item.url : undefined}
@@ -144,7 +168,7 @@ export function Worksheet(props: Props & { stage: string }) {
   function field(label: string, key = label, options?: string[]) {
     const value = w[key] ?? "";
     const update = (v: string) =>
-      controls.change({ worksheet: { ...w, [key]: v } });
+      controls?.change({ worksheet: { ...w, [key]: v } });
     return (
       <label key={key}>
         {label}
@@ -173,19 +197,26 @@ export function Worksheet(props: Props & { stage: string }) {
   const ratings = ["Low", "Medium", "High"];
   return (
     <section className="grid gap-5">
-      <h2>{stage}</h2>
+      {controls && <h2>{stage}</h2>}
+      {!controls && stage === "Build" && !row.artifacts.length && (
+        <p>No attachments.</p>
+      )}
       {stage === "Frame" && (
         <>
-          <p>Before designing, give each question a sentence or two.</p>
+          {controls && (
+            <p>Before designing, give each question a sentence or two.</p>
+          )}
           {questions.map((q) => field(q, q.split(" · ")[1]))}
-          <details>
-            <summary>Optional sentence starters</summary>
-            {templates.map((t) => (
-              <p key={t} className="mt-3">
-                {t}
-              </p>
-            ))}
-          </details>
+          {controls && (
+            <details>
+              <summary>Optional sentence starters</summary>
+              {templates.map((t) => (
+                <p key={t} className="mt-3">
+                  {t}
+                </p>
+              ))}
+            </details>
+          )}
           <h3>Define the problem</h3>
           {fields([
             "Problem statement",
@@ -259,26 +290,28 @@ export function Worksheet(props: Props & { stage: string }) {
             "One lesson or open question",
             "One change worth considering later",
           ])}
-          <label>
-            Self-score out of 50 (optional)
-            {locked ? (
-              <span className="block">{row.self_score ?? "—"}</span>
-            ) : (
-              <input
-                type="number"
-                min="0"
-                max="50"
-                value={row.self_score ?? ""}
-                onChange={(e) => {
-                  if (e.target.validity.valid)
-                    controls.change({
-                      self_score:
-                        e.target.value === "" ? null : e.target.valueAsNumber,
-                    });
-                }}
-              />
-            )}
-          </label>
+          {row.self_score !== undefined && (
+            <label>
+              Self-score out of 50 (optional)
+              {locked ? (
+                <span className="block">{row.self_score ?? "—"}</span>
+              ) : (
+                <input
+                  type="number"
+                  min="0"
+                  max="50"
+                  value={row.self_score ?? ""}
+                  onChange={(e) => {
+                    if (e.target.validity.valid)
+                      controls.change({
+                        self_score:
+                          e.target.value === "" ? null : e.target.valueAsNumber,
+                      });
+                  }}
+                />
+              )}
+            </label>
+          )}
         </>
       )}
     </section>

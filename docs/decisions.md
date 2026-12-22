@@ -25,4 +25,6 @@
 | 2026-12-22 | `npm test` runs pure-logic tests in `tests/` with Node's built-in test runner | No extra test framework needed |
 | 2026-12-22 | Today derives active time from the start timestamp and pause intervals. Saves match the last known updated_at revision. | Reloading keeps the timer running and stale tabs cannot silently replace newer work. |
 | 2026-12-22 | A session still running or paused at midnight keeps going (no reload); on reload it resumes if touched in the last 2 hours with time left | Late-night sessions should not be archived mid-work |
+| 2026-12-22 | History and Today count closed and archived dates for streaks and progress, per Part 5. | Matches the existing streak helper and coach packet. |
+| 2026-12-22 | Limit share creation to finished work and updates to revocation. Recheck ownership and attachment membership before signing a download for ten minutes. | The original share policies allowed broader updates. Revoked links must stop issuing new file URLs. |
 | 2026-12-22 | Sign-in is email + password (browser can save it); the email link stays for the first sign-in and forgotten passwords and lands on /settings to set a password. Links never create accounts. | Owner did not want to open an email every time |
