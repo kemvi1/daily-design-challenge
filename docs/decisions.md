@@ -23,3 +23,4 @@
 | 2026-12-22 | Coach panel lives at `/coach/[attemptId]` (component `CoachPanel`); the Today page's "Copy for coach" slot should link there | Keeps part 4 separate from Codex's Today page |
 | 2026-12-22 | Rex replies end with a fixed `SCORECARD` block; the app parses it and recomputes totals from the checks | Reliable scores even if Rex's arithmetic slips |
 | 2026-12-22 | `npm test` runs pure-logic tests in `tests/` with Node's built-in test runner | No extra test framework needed |
+| 2026-12-22 | Today derives active time from the start timestamp and pause intervals. Saves match the last known updated_at revision. | Reloading keeps the timer running and stale tabs cannot silently replace newer work. |

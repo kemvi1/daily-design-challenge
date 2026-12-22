@@ -1,0 +1,102 @@
+.today {
+  color-scheme: light;
+  color: #192f30;
+  background: #f6f5ef;
+  padding: clamp(14px, 3vw, 32px);
+  border-radius: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+  & h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  & h2 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  & h3,
+  & label,
+  & summary {
+    font-weight: 650;
+  }
+  & section,
+  .timer {
+    background: white;
+    border: 1px solid #d4dcd6;
+    border-radius: 16px;
+    padding: clamp(14px, 3vw, 24px);
+  }
+  & summary,
+  & button {
+    cursor: pointer;
+  }
+  & summary {
+    padding: 6px 0;
+  }
+  & button {
+    border: 1px solid #687c79;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: white;
+  }
+  & button:hover,
+  & button[aria-pressed="true"],
+  & button.primary {
+    background: #075c53;
+    color: white;
+  }
+  & button.primary {
+    padding-inline: 36px;
+  }
+  & a {
+    text-decoration: underline;
+    color: #075c53;
+    font-weight: 700;
+  }
+  & input,
+  & textarea,
+  & select {
+    display: block;
+    width: 100%;
+    border: 1px solid #74847e;
+    border-radius: 8px;
+    margin-top: 6px;
+    padding: 10px;
+    font-weight: 400;
+    background: white;
+  }
+  & :focus-visible {
+    outline: 3px solid #234bdf;
+    outline-offset: 3px;
+  }
+  & :is(label, form, div) {
+    min-width: 0;
+  }
+  & * {
+    scroll-margin-top: 190px;
+  }
+}
+.timer {
+  position: sticky;
+  top: 4px;
+  z-index: 1;
+  box-shadow: 0 4px 14px #1232;
+}
+.rex {
+  padding: 14px 18px;
+  background: #dbf2de;
+  border-radius: 12px;
+}
+@media (max-height: 540px) {
+  .timer {
+    position: static;
+  }
+}
