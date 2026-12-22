@@ -9,7 +9,8 @@ export default function LoginPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="mt-1 text-zinc-500">
-          No password. We&apos;ll email you a link.
+          Your browser can save your email and password, and you stay signed
+          in on this device until you sign out.
         </p>
       </div>
       <LoginForm />
