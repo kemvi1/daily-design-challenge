@@ -16,3 +16,7 @@
 | 2026-12-22 | Briefs reach users only as snapshots copied into their own attempt rows; `challenges` has no client access | Keeps the pool hidden even from the learner |
 | 2026-12-22 | Critiques are insert-only rows; closed attempts are read-only (DB trigger + RLS) | Spec §2 "real stopping point" and §7 "original grade stays visible" |
 | 2026-12-22 | Schema changes go in `supabase/migrations/`, applied with `npx supabase db push --db-url "$POSTGRES_URL_NON_POOLING"` | One way to change the database for both agents |
+| 2026-12-22 | Daily pick: today's theme → oldest missed → any unused → cycle complete (`get_today()`) | Keeps weekday themes while still making up missed days at the end |
+| 2026-12-22 | 30 briefs mapped to themes (4–5 each), theme_order ≈ difficulty band; stored only in the database and in gitignored `private/` | Brief pool stays hidden; `scripts/load-briefs.py` reloads them |
+| 2026-12-22 | Coach persona "Rex": hype voice, strict scores | Owner's choice; spec §7–§8 standard kept |
+| 2026-12-22 | Reviewer notes readable only after closing (`get_reviewer_notes()`) | For the coach packet, never before the attempt |

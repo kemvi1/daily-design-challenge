@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# private material: problem pool, briefs, reviewer notes (never commit)
+/private/
