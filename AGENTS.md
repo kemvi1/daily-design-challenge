@@ -6,9 +6,11 @@ This file is the single source of truth for every AI agent working on this repo
 ## What this is
 A public web app for a daily design practice challenge. Each day presents one
 challenge, and practice is capped at **2 hours max per day**.
-Full product rules and per-challenge constraints live in `docs/`. Read
-`docs/spec.md` before building features. If it is still a placeholder, ask
-the owner rather than inventing rules.
+Full product rules live in `docs/spec.md`. Read it before building features,
+and ask the owner rather than inventing rules that are not there.
+
+**Never commit** the problem pool, pre-written briefs, reviewer notes, or any
+user's work to this public repo. Those belong in the private database.
 
 ## Stack
 - Next.js (App Router) + TypeScript + Tailwind CSS, in `src/`
