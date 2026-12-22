@@ -60,7 +60,9 @@ export default function Today() {
   const paused = row.status === "paused";
   const done = row.status === "closed";
   const [current, start, end] = stageAt(seconds);
-  const stage = selected ?? "Frame";
+  // Open on the stage the clock is in; after that the tabs are the user's.
+  if (selected === undefined) select(current);
+  const stage = selected ?? current;
   const clock = [Math.floor(seconds / 60), seconds % 60]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
