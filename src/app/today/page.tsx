@@ -1,3 +1,4 @@
+import { Navigation } from "@/components/navigation";
 import { io } from "next/cache";
 import Today from "./today";
 import type { Metadata } from "next";
@@ -27,7 +28,7 @@ async function SignedInToday() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <strong>Daily Design Challenge</strong>
+        <Navigation />
         <form action={signOut}>
           <button type="submit" className="text-sm underline">
             Sign out
