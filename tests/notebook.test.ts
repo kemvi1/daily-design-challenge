@@ -81,3 +81,14 @@ test("bubble area follows count without overlap in both orientations", () => {
     });
   }
 });
+test("every personal note gets a bubble, even a single short one", () => {
+  const only = cluster([note("hi", 0)]);
+  assert.equal(only.groups.length, 1);
+  assert.equal(only.groups[0].label, "Hi");
+  const notes = ["hi", "ok", "UX copy matters", "Better UX copy"].map(note);
+  const result = cluster(notes);
+  assert.equal(result.groups.flatMap((g) => g.notes).length, notes.length);
+  assert(
+    result.groups.some((g) => g.notes.length === 2 && /ux|copy/i.test(g.label)),
+  );
+});

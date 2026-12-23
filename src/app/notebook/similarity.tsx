@@ -28,10 +28,10 @@ export function Similarity({ notes }: { notes: DatedNote[] }) {
       ),
     [groups, portrait, links],
   );
-  if (notes.length < 2)
+  if (!notes.length)
     return (
       <p className="m-auto text-center text-xl">
-        Write a few personal notes to see what keeps coming up
+        Write a personal note to start seeing what keeps coming up
       </p>
     );
   return (

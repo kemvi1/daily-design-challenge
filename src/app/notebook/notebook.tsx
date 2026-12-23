@@ -35,7 +35,11 @@ function ViewSwitch({ similarity }: { similarity: boolean }) {
         }}
         className="flex items-center gap-2 py-2"
       >
-        <span aria-hidden className="h-[.35em] w-[.75em] border-y-2" />
+        <span aria-hidden className="flex w-[1.4em] flex-col gap-[.2em]">
+          {[0, 1, 2].map((i) => (
+            <i key={i} className="h-[3px] bg-current" />
+          ))}
+        </span>
         {similarity ? "Similarity" : "Recent"}
         <span aria-hidden className="text-lg">
           ▾
@@ -79,6 +83,9 @@ export function Notebook({
     today,
     localDate,
   );
+  const dates = new Map(
+    [...entries.values()].flat().map((n) => [n.id, n.date]),
+  );
   const date = selected ?? initial;
   const project = projects.get(date);
   const items = entries.get(date) ?? [];
@@ -102,9 +109,9 @@ export function Notebook({
       {today &&
         (similarity ? (
           <Similarity
-            notes={[...entries.values()]
-              .flat()
-              .filter((n) => n.source === "me")}
+            notes={notes
+              .filter((n) => n.source === "me")
+              .map((n) => ({ ...n, date: dates.get(n.id) ?? "" }))}
           />
         ) : (
           <div className="grid items-start gap-9 md:grid-cols-[47%_47%] md:justify-between md:gap-0">
