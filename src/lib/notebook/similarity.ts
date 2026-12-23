@@ -1,5 +1,5 @@
 const stop = new Set(
-  "the and but for are was were with from this that these those what when where who how why which can could would should will have has had did does not into out about before after then than they their them there you your our its his her she him more most some any all too just very also need try want make use".split(
+  "the and but for are was were with from this that these those what when where who how why which can could would should will have has had did does not into out about before after then than they their them there you your our its his her she him more most some any all too just very also need try want make use an to of in on at is it be as or if so do we me my by up am are".split(
     " ",
   ),
 );
@@ -14,7 +14,7 @@ function vectors(notes: { body: string }[]) {
   const rows = notes.map(({ body }) => {
     const counts: Vector = new Map();
     for (const word of body.toLowerCase().split(/[^\p{L}]+/u)) {
-      if (word.length < 3 || stop.has(word)) continue;
+      if (word.length < 2 || stop.has(word)) continue;
       const stem = word.replace(
         /(?<=ch|sh|x|ss|z)es$|ing$|ed$|ly$|(?<!s)s$/,
         "",
@@ -82,7 +82,16 @@ export function cluster<
       const terms = ranked(sum)
         .slice(0, 2)
         .map((t) => ranked(forms.get(t)!)[0]);
-      const label = terms.join(" ") || "Other";
+      // A note with no telling words (e.g. "hi") is labelled by its own text.
+      const label =
+        terms.join(" ") ||
+        notes[indices[0]].body
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .join(" ")
+          .slice(0, 24) ||
+        "Note";
       return {
         label: label[0].toUpperCase() + label.slice(1),
         notes: indices.map((i) => notes[i]),
@@ -141,9 +150,13 @@ export function layout(
     circles.push(best!);
   }
   if (!circles.length) return { circles, viewBox: "0 0 1 1" };
-  const left = Math.min(...circles.map((c) => c.x - c.r)) - 12;
-  const top = Math.min(...circles.map((c) => c.y - c.r)) - 12;
-  const width = Math.max(...circles.map((c) => c.x + c.r)) + 12 - left;
-  const height = Math.max(...circles.map((c) => c.y + c.r)) + 12 - top;
+  let left = Math.min(...circles.map((c) => c.x - c.r)) - 12;
+  let top = Math.min(...circles.map((c) => c.y - c.r)) - 12;
+  let width = Math.max(...circles.map((c) => c.x + c.r)) + 12 - left;
+  let height = Math.max(...circles.map((c) => c.y + c.r)) + 12 - top;
+  // Keep a minimum canvas so one or two bubbles don't blow up to fill it.
+  const [minW, minH] = portrait ? [260, 380] : [520, 320];
+  if (width < minW) [left, width] = [left - (minW - width) / 2, minW];
+  if (height < minH) [top, height] = [top - (minH - height) / 2, minH];
   return { circles, viewBox: [left, top, width, height].join(" ") };
 }
