@@ -108,81 +108,98 @@ proof that a problem is widespread.
 
 ## 5. The brief (shown before the timer)
 
-Readable in about a minute. Only today's brief is visible.
+Only today's brief is visible before starting. Aim for a minute of reading.
+A v2 brief (`format: 2`) presents a product scenario in this order.
 
-| Field | Content |
+| Part | What the learner sees |
 | --- | --- |
-| Title, day, theme | Neutral title and the skill being practised. |
-| User and moment | One person, their goal, context, what just happened. |
-| Existing experience | Current workaround, obstacle, stakes. Facts vs assumptions. |
-| Evidence to inspect | A verifiable source or an exact observation for the first minutes. |
-| Constraints | One or two limits; any rule that makes a solution ineligible. |
-| Deliverable | The smallest experience someone can try; medium open where possible. |
-| Success and failure | An observable outcome, comparison with today, a plausible error. Targets labelled as targets. |
-| Test task | A short neutral scenario to hand another person. |
+| Title, theme and level | The situation and skill being practised. |
+| Practice label | An italic line identifying fictional details. |
+| Your role and goal | Who the learner designs for and what needs to improve. |
+| How it works today | The current experience and available evidence. |
+| What the team assumes | One or two short paragraphs separating assumptions from facts. |
+| What you can change | The scope of the decision and constraints. |
+| Assignment | A bold line asking for the smallest change someone can try. |
+| Sources (optional) | Collapsed links with optional notes. Links open in a new tab. |
 
-Ends with: **"What do you know so far, and what are you assuming?"** No
-solutions or test answers in the brief. Hints only on request.
+Sections support paragraphs, quoted lines, lists and horizontally scrollable
+tables. Inline text allows bold and italics only. The learner supplies their
+own success definition and test task. There is no closing question. Only
+Research practice reveals the optional research question and expected evidence.
+
+The brief stays with the attempt. Briefs without a format keep their original
+presentation and coach packet. Existing worksheets with legacy answers keep
+their original fields, including in Gallery and shared reviews.
 
 ## 6. The session (in the app)
 
-The timer starts when work starts (reading the brief is orientation). Stages
-are budgets; move on early when the evidence is there.
+### Practice modes
 
-| Minutes | Stage | Worksheet fields to fill |
+Read the brief and choose a mode before pressing **Start**. The choice is
+saved in `worksheet.mode` and stays fixed once the timer starts.
+
+- **Standard** (default). Work from the brief's evidence.
+- **Interview practice**. Ask Rex clarifying questions. If something is
+  unknown, state an assumption and how you would check it.
+- **Research practice** (only for briefs with research). Frame shows the
+  research question and expected evidence. Gather evidence within the same
+  two hours and add a short source note for outside claims.
+
+### Worksheet
+
+The clock tracks active time. The five tabs are freely accessible and their
+budgets are guides. Bullets, sketches and short notes are welcome. Optional
+work never blocks navigation or costs points.
+
+| Minutes | Tab | Core questions and artifact |
 | --- | --- | --- |
-| 0–35 | Frame | Problem statement, source, current approach, riskiest assumption, constraint, success measure |
-| 35–50 | Compare | Three genuinely different directions (one removes a step or reuses something), choice, trade-off |
-| 50–100 | Build | Link or upload of the sketch / sign / storyboard / prototype |
-| 100–115 | Evaluate | Task given, first action, hesitation, outcome, comparison, hints given? (or self-review / untested plan) |
-| 115–120 | Close | One lesson or open question, one change worth considering later, optional self-score |
+| 0–35 | Frame | 1. Where does the task break down? 2. Which assumption matters most to your decision? 3. What would you observe if this worked better than it does today? |
+| 35–50 | Ideate | 4. What are two different ways you could help? 5. Which idea would you test first, why, and what would you give up? |
+| 50–100 | Build | Share what someone can try. Attach a sketch, screenshot, file, link or prototype reference. |
+| 100–115 | Test | 6. What task are you testing? 7. Answer the question for the selected evidence type below. |
+| 115–120 | Reflect | 8. What is one thing you would keep or change, and why? |
 
-- At 100 min: stop adding features. At 115: stop testing and save.
-- **Pause** only for a real interruption, with a reason. Thinking, asking for
-  help and struggling all count.
-- An unfinished session is archived when the local date changes. A new day
-  never adds time to an old draft.
+- **Frame** ties the breakdown to one detail. Consider what would change if
+  an assumption were wrong. Define success as a behavior or meaningful
+  number. Extra assumptions or another explanation are optional.
+- **Ideate** keeps the success definition and “What you can change” visible.
+  Compare two ideas against the same goal and constraint. A third is optional.
+  “Set a direction” offers How might we…?, North Star vision or Skip and
+  keeps both drafts. “Try a method” features one of Crazy 8s, Analogous
+  inspiration, Worst possible idea and Storyboarding by session number
+  modulo four. All four, method notes and a comparison hint are optional.
+- **Build** focuses on the smallest testable part. A description is optional.
+- **Test** starts with a blank task. Describe the goal without giving away
+  steps or the expected answer. The first visit to Test or the 100-minute
+  mark, whichever comes first, snapshots `success` into `success_before_test`
+  even if blank. Show this read-only above question 7. If Frame changes,
+  show Original and Revised together and keep the original intact.
+- **Reflect** offers an optional self-score out of 50.
+- **Add notes or a source** opens the same optional session notes on every tab.
 
-**Pre-design questions** (shown in the Frame stage, one or two sentences each):
+### Evidence for question 7
 
-| Min | Question |
+| Evidence type | Question |
 | --- | --- |
-| 5 | What went wrong, how often do I actually know it happens, what does it cost? What if nothing changes? |
-| 5 | Who struggles most? What just happened? What do they want; what else could explain their behavior? |
-| 10 | How do people manage today? Where does it work? What would make switching worthwhile? |
-| 5 | What did I observe firsthand vs infer? Which assumption would change everything if wrong? |
-| 3 | What limits apply? Who might be excluded? What am I deliberately leaving out? |
-| 4 | What behavior shows improvement? Current baseline? What counts as failure or a new problem? |
-| 3 | User, situation, obstacle and consequence in one sentence? Does the design question allow many answers? |
+| Participant test | What did the person do, and how did it compare with your definition of success? |
+| Self-review | What could you check yourself, and what still needs another person? |
+| Still untested | What would you test next, and what result would change your mind? |
 
-Optional templates:
+Keep observations separate from expectations. Keep participants anonymous.
+One test can reveal a problem. Broader claims need more evidence. Label AI
+feedback as hypotheses to check. Never invent a test or use a simulated
+participant as evidence. An honestly interpreted failed test is good work.
 
-> [Person] struggles to [task] when [situation] because [observed obstacle]. This leads to [consequence].
-> How might we help [person] reach [goal] while respecting [constraint]?
-> If I change [one thing], I expect [observable behavior]. I would reconsider if [contrary evidence].
+### Timing and stopping
 
-**Assumptions:** at least one key assumption and one competing explanation,
-each rated low/medium/high on **confidence** (evidence held) and **risk** (how
-much changes if wrong). Prioritise high risk + low confidence.
-
-### Evidence rules
-
-| Type | Record | Supports |
-| --- | --- | --- |
-| Participant test | Task, context, first action, hesitation, result, hints given. Anonymous. | What happened in that session only. |
-| Direct observation / source | The action or fact, where, when. | Claims within that observation. |
-| Self-review | Steps through the task and one failure case. | An inspection finding, not what others understand. |
-| AI critique | Labelled as AI feedback. | Hypotheses to check. Never a simulated participant. |
-| Untested | What wasn't checked, who should try it, the task, what result would change the decision. | A plan; no result. |
-
-Never invent a successful test. An honestly interpreted failed test is good work.
-
-### Stopping rule
-
-Stop at the **earlier** of: (1) a tryable prototype + a test attempt or honest
-untested note + one specific takeaway; or (2) 120 minutes, whatever exists.
-After closing: grading may happen, but no polishing, no score chasing, no
-extra time, no new assignment that day.
+- At 100 minutes, stop adding features. At 115, stop testing and save.
+- Pause only for a real interruption and give a reason. Thinking, asking
+  for help and struggling count as practice.
+- **Finish early** requires at least one attached link or file, a nonblank
+  result for any evidence type and a nonblank takeaway. Explain any missing
+  items. At **120 minutes** save and close whatever exists automatically.
+- After closing, the work is read-only. Grading may follow. A new date
+  never adds time to a draft or reopens a closed submission.
 
 ## 7. Grading (50 points)
 

@@ -40,3 +40,7 @@ Default sign-in now lands on home so learners can review activity before opening
 Session notes follow the original challenge date, including make-ups. Free notes use the browser’s local date. For a past date without a session, the app records local noon on that date so the note stays on the selected day. This needs a migration because the original insert grant excludes `created_at`. The owner policy remains in force.
 
 Similarity runs in the browser on personal notes only. Single-link clustering uses cosine similarity of at least 0.2. Lines represent average similarity above 0.05 between groups.
+
+## 2026-12-23 — Brief and worksheet v2
+
+New v2 sessions use eight questions and a prototype. Freeze the learner’s success definition at the first Test visit or minute 100 so later edits stay distinguishable from the original expectation. Keep legacy fields and packets readable without migrating saved work.

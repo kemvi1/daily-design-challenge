@@ -100,3 +100,133 @@
     position: static;
   }
 }
+
+.today.v2 {
+  background: white;
+  border-radius: 0;
+  padding: 0;
+  gap: clamp(12px, 3vw, 20px);
+  & h1 {
+    text-wrap: balance;
+  }
+  & h2 {
+    font-size: 1.25rem;
+  }
+  & section {
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  & details > section {
+    margin-block: 16px;
+  }
+  & summary {
+    color: #075c53;
+  }
+  & summary + label {
+    margin-top: 10px;
+  }
+  & textarea {
+    margin-top: 10px;
+    resize: vertical;
+  }
+  & ::placeholder {
+    color: #526760;
+  }
+  & input::file-selector-button {
+    cursor: pointer;
+    font-weight: 600;
+    margin-right: 12px;
+    color: #075c53;
+  }
+  & .rex {
+    padding: 0;
+    background: none;
+  }
+  & .timer {
+    padding: 12px 16px;
+    border-radius: 12px;
+    top: 0;
+    & progress {
+      appearance: none;
+      border: none;
+      background: #e1ebe6;
+      border-radius: 4px;
+      overflow: hidden;
+      &::-webkit-progress-bar {
+        background: transparent;
+      }
+      &::-webkit-progress-value {
+        background: #075c53;
+      }
+      &::-moz-progress-bar {
+        background: #075c53;
+      }
+    }
+    @media (max-width: 480px) {
+      padding: 10px;
+      font-size: 0.875rem;
+      & button {
+        font-size: 0.8125rem;
+        padding-inline: 8px;
+      }
+      & strong {
+        font-size: 1.125rem;
+      }
+    }
+  }
+  & .tabs {
+    display: flex;
+    border-bottom: 1px solid #b6c6be;
+    margin-bottom: 4px;
+    & button {
+      flex: 1;
+      padding: 12px 0;
+      background: white;
+      color: #49605a;
+      font-size: clamp(0.8rem, 3.5vw, 1rem);
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      &:hover {
+        background: #eff7f3;
+      }
+      &[aria-pressed="true"] {
+        color: #075c53;
+        border-color: currentColor;
+      }
+    }
+  }
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+  & button {
+    padding: 8px 12px;
+  }
+  @media (max-width: 500px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    &:has(> :last-child:nth-child(3)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    & button {
+      padding: 8px 4px;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+  }
+}
+.reference {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 16px 20px;
+  background: #eff7f3;
+  border-left: 3px solid #075c53;
+  & :is(h3, strong):not(:first-child) {
+    margin-top: 8px;
+  }
+}

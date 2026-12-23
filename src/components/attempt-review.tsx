@@ -1,4 +1,7 @@
-import { BriefView } from "./brief-view";
+import { BriefContent } from "./brief-view";
+import { BriefHeading } from "./brief-v2";
+import { modes, practiceMode, usesV2 } from "@/lib/worksheet";
+import { golos } from "@/app/fonts";
 import { Worksheet } from "@/app/today/worksheet";
 import { stages, type Attempt } from "@/lib/session";
 import type { CritiqueRow } from "@/lib/coach/actions";
@@ -24,22 +27,32 @@ export function AttemptReview({
 }) {
   const { brief: b } = row;
   const work = {
+    brief: b,
     worksheet: row.worksheet,
     artifacts: row.artifacts,
     self_score: row.self_score,
   };
   return (
-    <article className={styles.today}>
-      <p className="font-semibold text-teal-800">
-        {row.local_date} · {b.theme}
-        {b.theme !== b.day_theme ? " · Makeup" : ""} · Level {b.level} ·{" "}
-        {row.status.replace("_", " ")}
-      </p>
-      <h1>{b.title}</h1>
+    <article className={b.format === 2 ? `${styles.today} ${golos.className}` : styles.today}>
+      {b.format === 2 ? (
+        <BriefHeading b={b}>
+          {row.local_date} · {row.status.replace("_", " ")}
+          {usesV2(b, row.worksheet) && ` · ${modes[practiceMode(row.worksheet)].label}`}
+        </BriefHeading>
+      ) : (
+        <>
+          <p className="font-semibold text-teal-800">
+            {row.local_date} · {b.theme}
+            {b.theme !== b.day_theme ? " · Makeup" : ""} · Level {b.level} ·{" "}
+            {row.status.replace("_", " ")}
+          </p>
+          <h1>{b.title}</h1>
+        </>
+      )}
       {children}
       <details>
         <summary>Brief</summary>
-        <BriefView b={b} />
+        <BriefContent b={b} />
       </details>
       <h2>Worksheet</h2>
       {stages.map(([stage]) => (

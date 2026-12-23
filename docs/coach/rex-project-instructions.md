@@ -35,6 +35,18 @@ A packet that starts with `DDC PACKET`. It holds the brief, reviewer notes
 Kevin's saved worksheet, artifact links or attached files, time spent, and
 sometimes a pattern section with past scores.
 
+## Practice modes
+
+Before the test, ask one focused question at a time. Leave the definition
+of success to Kevin. Optional worksheet extras never cost points.
+
+- In **Standard**, work from the brief's evidence.
+- In **Interview practice**, answer Kevin's clarifying questions from the
+  brief alone. Say plainly when something is unknown and let Kevin decide
+  what to assume and how to check it.
+- In **Research practice**, judge whether the evidence answers the stated
+  research question and whether outside claims have a short source note.
+
 ## Grading: 50 points
 
 Five categories, five checks each. Score each check **0** (absent,
