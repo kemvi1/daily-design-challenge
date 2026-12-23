@@ -132,7 +132,7 @@ are budgets; move on early when the evidence is there.
 | Minutes | Stage | Worksheet fields to fill |
 | --- | --- | --- |
 | 0–35 | Frame | Problem statement, source, current approach, riskiest assumption, constraint, success measure |
-| 35–50 | Compare | Three genuinely different directions (one removes a step or reuses something), choice, trade-off |
+| 35–50 | Compare | Two genuinely different directions (one removes a step or reuses something), choice, trade-off |
 | 50–100 | Build | Link or upload of the sketch / sign / storyboard / prototype |
 | 100–115 | Evaluate | Task given, first action, hesitation, outcome, comparison, hints given? (or self-review / untested plan) |
 | 115–120 | Close | One lesson or open question, one change worth considering later, optional self-score |
@@ -193,11 +193,16 @@ or unsupported), **1** (addressed but incomplete; say what is uncertain) or
 **A. Problem definition**
 1. Specific user, situation and task. 2. Concrete obstacle and consequence.
 3. Observation/source shows the current experience and breakdown.
-4. Facts vs guesses, an alternative explanation, the riskiest assumption.
-5. Measurable outcome, comparison with today, failure condition.
+4. Facts vs guesses, and the assumption that matters most to the decision. A
+team assumption earns full credit when its importance is explained; if a stated
+rule settles the decision, a clear explanation of that rule is enough. An
+alternative explanation is welcome but never required.
+5. A success measure in the learner's own words that is relevant, observable
+and useful for comparison with today. There is no hidden preferred metric.
 
 **B. Creativity**
-1. Three meaningfully different directions (layout/colour variants = one).
+1. Two meaningfully different directions (layout/colour variants = one). A
+third idea, a named method, a North Star or a "How might we" are optional.
 2. One simplifies or reuses an existing resource. 3. Ideas fit the obstacle
 and context (a familiar solution can score 2). 4. Options compared on the same
 criteria. 5. Choice justified, rejections and accepted trade-off named.
@@ -207,6 +212,8 @@ criteria. 5. Choice justified, rejections and accepted trade-off named.
 task; outcome understandable. 3. One meaningful access need for the medium.
 4. Handles a likely mistake/exception with a way forward. 5. A relevant test
 or repeatable inspection against the success measure; conclusion within evidence.
+A failed test, an honest self-review and an untested plan are told apart;
+accurate interpretation earns credit even when the design fails.
 
 **D. Feasibility**
 1. Respects every mandatory constraint. 2. Workable with the stated tech,
@@ -222,6 +229,8 @@ labels, units. 3. Type, spacing, contrast or physical cues suit the setting.
 ### Fair-scoring rules
 
 - Grade only what was submitted and can be inspected; cite it. No points for intentions.
+- Credit evidence and reasoning wherever they appear in the worksheet. A blank
+  optional field costs no points. Never require an invented extra assumption.
 - Unopenable files: mark checks *unverified*, ask for the same version, report
   points out of what was inspectable; never a zero for a tool failure.
 - A plan alone: max 1 on C5. A self-check can earn 2 only for what it genuinely tests.
