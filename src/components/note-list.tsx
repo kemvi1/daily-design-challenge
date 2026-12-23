@@ -4,20 +4,16 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-type Note = {
-  id: string;
-  body: string;
-  source: string;
-  attempt_id: string | null;
-  created_at: string;
-};
+import type { Note } from "@/lib/notebook/days";
 
 export function NoteForm({
   attemptId,
+  pastDate,
   note,
   close,
 }: {
   attemptId?: string;
+  pastDate?: string;
   note?: Note;
   close?: () => void;
 }) {
@@ -36,6 +32,9 @@ export function NoteForm({
         : await table.insert({
             body: body.trim(),
             source: "me",
+            ...(pastDate && !attemptId
+              ? { created_at: new Date(pastDate + "T12:00:00").toISOString() }
+              : {}),
             attempt_id: attemptId ?? null,
           });
       setError(Boolean(result.error));
@@ -95,9 +94,11 @@ export function NoteForm({
 export function NoteList({
   notes,
   compact,
+  grouped = false,
 }: {
   notes: Note[];
   compact: boolean;
+  grouped?: boolean;
 }) {
   const [editing, setEditing] = useState<string>();
   return (
@@ -110,15 +111,17 @@ export function NoteList({
                 Rex
               </span>
             )}
-            <time dateTime={note.created_at}>
-              {note.created_at.slice(0, 10)}
-            </time>
+            {!grouped && (
+              <time dateTime={note.created_at}>
+                {note.created_at.slice(0, 10)}
+              </time>
+            )}
             {note.attempt_id && (
               <Link className="underline" href={`/gallery/${note.attempt_id}`}>
                 Session
               </Link>
             )}
-            {!compact && editing !== note.id && (
+            {!compact && note.source === "me" && editing !== note.id && (
               <button
                 className="ml-auto underline"
                 onClick={() => setEditing(note.id)}

@@ -1,11 +1,16 @@
 import { Suspense } from "react";
-import { Navigation } from "@/components/navigation";
+import { SiteHeader } from "@/components/site-header";
+import { golos } from "../fonts";
 export const metadata = { title: "Notebook · Daily Design Challenge" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto grid w-full max-w-4xl gap-6 p-4 sm:p-8">
-      <Navigation />
-      <Suspense fallback={<p>Loading notebook…</p>}>{children}</Suspense>
+    <main
+      className={`${golos.className} min-h-dvh bg-white text-black leading-tight [&_button]:cursor-pointer [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_textarea]:placeholder:text-zinc-600`}
+    >
+      <div className="mx-auto flex min-h-dvh w-full max-w-[1600px] flex-col px-[5%] py-8 md:py-[3vh]">
+        <SiteHeader />
+        <Suspense fallback={<p>Loading notebook…</p>}>{children}</Suspense>
+      </div>
     </main>
   );
 }
