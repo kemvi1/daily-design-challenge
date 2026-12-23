@@ -6,8 +6,9 @@ export function monthGrid(year: number, month: number) {
   );
 }
 
+/** Finished days (today included) are "done"; missed past days are "missed". */
 export function dayStatus(date: string, today: string, status?: string) {
-  if (date >= today) return null;
+  if (date > today) return null;
   if (status === "closed" || status === "archived") return "done";
-  return status === "missed" ? "missed" : null;
+  return status === "missed" && date < today ? "missed" : null;
 }
