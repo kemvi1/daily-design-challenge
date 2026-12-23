@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { io } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { workedDates, latestScore, duration } from "@/lib/history";
+import { workedDates, latestScore, duration, completed } from "@/lib/history";
 import { Streak } from "@/components/streak";
 import styles from "../today/today.module.css";
 
@@ -11,7 +11,7 @@ export default async function Gallery() {
   const { data, error } = await db
     .from("attempts")
     .select(
-      "id,local_date,status,active_seconds,self_score,brief->>title,brief->>theme,brief->>day_theme,critiques(created_at,total)",
+      "id,local_date,status,artifacts,makeup_for,active_seconds,self_score,brief->>title,brief->>theme,brief->>day_theme,critiques(created_at,total)",
     )
     .order("local_date", { ascending: false });
   if (error) return <p role="alert">Couldn’t load gallery. Please reload.</p>;
@@ -45,8 +45,13 @@ export default async function Gallery() {
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 <time>{a.local_date}</time>
                 <span className="rounded-full bg-stone-100 px-3 py-1 capitalize">
-                  {a.status.replace("_", " ")}
+                  {completed(a)
+                    ? "completed"
+                    : a.status === "closed"
+                      ? "closed · no design attached"
+                      : a.status.replace("_", " ")}
                 </span>
+                {a.makeup_for && <span>Make-up for {a.makeup_for}</span>}
               </div>
               <h2 className="my-2">
                 {a.status === "missed" ? (
@@ -59,7 +64,7 @@ export default async function Gallery() {
               </h2>
               <p>
                 {a.theme}
-                {a.theme !== a.day_theme ? " · Makeup" : ""}
+                {!a.makeup_for && a.theme !== a.day_theme ? " · From the queue" : ""}
               </p>
             </div>
             <dl className="grid grid-cols-3 gap-4 text-sm tabular-nums">

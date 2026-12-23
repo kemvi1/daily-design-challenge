@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { localDate } from "@/lib/session";
 import { computeStreak } from "@/lib/streak";
+import { workedDates } from "@/lib/history";
 import { rex } from "@/lib/rex";
 import { createClient } from "@/lib/supabase/client";
 
@@ -22,10 +23,10 @@ export function Streak({
     if (!dates)
       void createClient()
         .from("attempts")
-        .select("local_date")
-        .in("status", ["closed", "archived"])
+        .select("local_date,status,artifacts,makeup_for")
+        .eq("status", "closed")
         .then(({ data }) => {
-          if (active && data) setWorked(data.map((r) => r.local_date));
+          if (active && data) setWorked(workedDates(data));
         });
     return () => {
       active = false;

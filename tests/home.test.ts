@@ -9,17 +9,17 @@ test("Monday first, leap year and year rollover", () => {
   assert.equal(monthGrid(2023, 0).indexOf(1), 6);
   assert.equal(monthGrid(2023, 12)[0], 1);
 });
-test("finished days (today too) are green, past missed days red", () => {
-  for (const status of ["closed", "archived", "missed"]) {
-    const done = status === "missed" ? "missed" : "done";
-    assert.equal(dayStatus("01", "02", status), done);
-    assert.equal(dayStatus("02", "02", status), status === "missed" ? null : "done");
-    assert.equal(dayStatus("03", "02", status), null);
-  }
-  for (const status of ["assigned", "in_progress", "paused"]) {
-    assert.equal(dayStatus("01", "02", status), null);
-    assert.equal(dayStatus("02", "02", status), null);
-  }
+test("green for completed days (today too), red for every other past day since the start", () => {
+  const done = new Set(["2026-12-03", "2026-12-05"]);
+  const first = "2026-12-02";
+  const at = (d: string) => dayStatus(d, "2026-12-05", done, first);
+  assert.equal(at("2026-12-01"), null); // before the first session
+  assert.equal(at("2026-12-02"), "missed"); // started, not completed
+  assert.equal(at("2026-12-03"), "done");
+  assert.equal(at("2026-12-04"), "missed"); // never opened
+  assert.equal(at("2026-12-05"), "done"); // today, completed
+  assert.equal(at("2026-12-06"), null); // future
+  assert.equal(dayStatus("2026-12-05", "2026-12-05", new Set(), first), null);
 });
 test("Rex headings, multiline and section boundaries", () => {
   assert.deepEqual(

@@ -203,19 +203,28 @@ export function useSession() {
       else if (dirty && !busy) void save();
     }
     async function load() {
-      // A session started before midnight and touched in the last two hours
-      // continues instead of being archived by today's assignment.
-      const { data: late } = await db
+      // A running make-up comes first: Today shows it until it's closed.
+      // A daily session started before midnight and touched in the last two
+      // hours also continues instead of being archived by today's assignment.
+      const yesterday = localDate(new Date(Date.now() - 864e5));
+      const { data: open } = await db
         .from("attempts")
         .select("*")
-        .eq("local_date", localDate(new Date(Date.now() - 864e5)))
         .in("status", ["in_progress", "paused"])
-        .maybeSingle();
+        .gte("local_date", yesterday)
+        .order("updated_at", { ascending: false })
+        .limit(1);
       if (stopped) return;
+      const late: Attempt | undefined = open?.[0];
+      const fresh =
+        late && Date.now() - Date.parse(late.updated_at) < limit * 1000;
       if (
         late &&
-        Date.now() - Date.parse(late.updated_at) < limit * 1000 &&
-        elapsed(late, Date.now()) < limit
+        (late.makeup_for
+          ? late.local_date === date || fresh
+          : late.local_date === yesterday &&
+            fresh &&
+            elapsed(late, Date.now()) < limit)
       ) {
         row = late;
         tick();

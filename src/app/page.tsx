@@ -20,7 +20,7 @@ async function Landing() {
     const name = data.claims.user_metadata?.display_name;
     const { data: days } = await db
       .from("attempts")
-      .select("local_date,status");
+      .select("local_date,status,artifacts,makeup_for");
     return (
       <Dashboard name={typeof name === "string" ? name.trim() : ""} days={days}>
         <Notes compact />

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { buildPacket, type PastResult } from "./packet";
 import { parseScorecard, type Scorecard } from "./parse";
 import { computeStreak } from "@/lib/streak";
+import { workedDates, type DayRow } from "@/lib/history";
 
 export type CritiqueRow = {
   id: string;
@@ -35,11 +36,11 @@ export async function getCoachPacket(
 
   const { data: past } = await supabase
     .from("attempts")
-    .select("id, local_date, session_number, brief, status, critiques(scorecard, total, created_at)")
+    .select("id, local_date, makeup_for, artifacts, session_number, brief, status, critiques(scorecard, total, created_at)")
     .in("status", ["closed", "archived"])
     .order("local_date", { ascending: true });
 
-  const worked = (past ?? []).map((p) => p.local_date as string);
+  const worked = workedDates((past ?? []) as DayRow[]);
   const streak = computeStreak(worked, attempt.local_date as string);
 
   const history: PastResult[] = (past ?? [])

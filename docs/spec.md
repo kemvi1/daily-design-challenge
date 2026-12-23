@@ -64,10 +64,19 @@ favouring an interesting decision and honest evidence over polish.
   unused challenge of today's theme; if that theme has none left, the oldest
   missed challenge; then any unused challenge; otherwise the cycle is complete.
   A day opened but never started counts as missed. A day started but not
-  closed is archived when the date changes (it still counts as a worked session).
-- **Streak:** consecutive local dates with a completed (closed) session.
-  Missing a date resets it. The streak is shown on the dashboard only; it never
-  affects grades.
+  closed is archived when the date changes.
+- **Completed day (owner decision, 2026-12-23):** a day counts only when its
+  session was **closed with the design turned in** (at least one link or file
+  attached). Anything else in the past (never opened, never started, left
+  unfinished, or closed with nothing attached) is **missed**: red on the
+  calendar and no streak credit.
+- **Make-ups:** any missed day since the first session can be made up at any
+  time, as long as no other session is running. A make-up uses that day's
+  challenge (or the challenge deferred from it), has its own 2-hour cap, and
+  when it is completed the day turns **green** and counts for the streak.
+- **Streak:** consecutive local dates that are completed (including by a
+  make-up). Missing a date resets it. The streak is shown on the dashboard
+  only; it never affects grades.
 - **Difficulty** rises with the session count, not the date:
 
   | Sessions | Main skill | Added expectation |

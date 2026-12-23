@@ -33,3 +33,4 @@
 ## 2026-12-23 — Signed-in home and private Notebook
 
 Default sign-in now lands on home so learners can review activity before opening today’s challenge. Home previews the newest 20 notes. Gallery and Notebook read the same private notes so edits stay consistent. Shared sessions omit notes.
+| 2026-12-23 | A day is completed only when closed with a design attached (≥1 link or file); everything else in the past is missed (red, no streak). Missed days can be made up any time no session is running (`start_makeup`), and a completed make-up turns its day green. Home fits one screen on laptops. | Owner decision |
