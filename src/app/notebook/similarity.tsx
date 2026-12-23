@@ -61,7 +61,11 @@ export function Similarity({ notes }: { notes: DatedNote[] }) {
             const count =
               notes.length + " note" + (notes.length === 1 ? "" : "s");
             const lines = label.split(" ");
-            const size = Math.min(20, r * 0.29);
+            const size = Math.min(
+              20,
+              r * 0.29,
+              ...lines.map((word) => (r * 2.15) / word.length),
+            );
             return (
               <g
                 key={id}
@@ -91,7 +95,6 @@ export function Similarity({ notes }: { notes: DatedNote[] }) {
                       key={j}
                       x={0}
                       y={(j - lines.length / 2) * size * 1.1}
-                      fontSize={Math.min(size, (r * 2.15) / word.length)}
                     >
                       {word}
                     </tspan>
