@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Pages that require sign-in. Everything else is public. */
-const PROTECTED = ["/today", "/history", "/settings", "/coach"];
+const PROTECTED = ["/today", "/gallery", "/notebook", "/settings", "/coach"];
 
 /** Refreshes the Supabase session cookie and guards private pages. */
 export async function proxy(request: NextRequest) {

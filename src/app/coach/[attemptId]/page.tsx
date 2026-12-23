@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -19,6 +20,7 @@ export default function CoachPage({ params }: { params: Promise<{ attemptId: str
 
 async function Coach({ params }: { params: Promise<{ attemptId: string }> }) {
   const { attemptId } = await params;
+  await io();
   const supabase = await createClient();
   const { data: attempt } = await supabase
     .from("attempts")
