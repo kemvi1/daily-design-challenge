@@ -34,3 +34,9 @@
 
 Default sign-in now lands on home so learners can review activity before opening today’s challenge. Home previews the newest 20 notes. Gallery and Notebook read the same private notes so edits stay consistent. Shared sessions omit notes.
 | 2026-12-23 | A day is completed only when closed with a design attached (≥1 link or file); everything else in the past is missed (red, no streak). Missed days can be made up any time no session is running (`start_makeup`), and a completed make-up turns its day green. Home fits one screen on laptops. | Owner decision |
+
+## 2026-12-23 — Notebook dates and similarity
+
+Session notes follow the original challenge date, including make-ups. Free notes use the browser’s local date. For a past date without a session, the app records local noon on that date so the note stays on the selected day. This needs a migration because the original insert grant excludes `created_at`. The owner policy remains in force.
+
+Similarity runs in the browser on personal notes only. Single-link clustering uses cosine similarity of at least 0.2. Lines represent average similarity above 0.05 between groups.
