@@ -44,3 +44,7 @@ Similarity runs in the browser on personal notes only. Single-link clustering us
 ## 2026-12-23 — Brief and worksheet v2
 
 New v2 sessions use eight questions and a prototype. Freeze the learner’s success definition at the first Test visit or minute 100 so later edits stay distinguishable from the original expectation. Keep legacy fields and packets readable without migrating saved work.
+
+## 2026-12-23 — Rubric wording
+
+Rubric wording aligned with the owner's question plan: A4 needs the assumption that matters most (team assumption or a deciding rule counts; alternative explanation optional); A5 is the learner's own relevant, observable success measure (no hidden metric); B1 needs two directions, not three; C5 tells failed test, self-review and untested plan apart; blank optional fields cost nothing. Points and categories unchanged. Owner decision.
