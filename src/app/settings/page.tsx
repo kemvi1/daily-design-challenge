@@ -1,3 +1,5 @@
+import { io } from "next/cache";
+import { NameForm } from "./name-form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -25,6 +27,7 @@ export default function SettingsPage() {
 }
 
 async function SignedInSettings() {
+  await io();
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/login");
@@ -32,6 +35,7 @@ async function SignedInSettings() {
 
   return (
     <>
+      <NameForm name={typeof data.claims.user_metadata?.display_name === "string" ? data.claims.user_metadata.display_name : ""}/>
       <PasswordForm email={email} />
       <div className="flex items-center justify-between text-sm">
         <Link href="/today" className="underline">

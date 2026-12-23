@@ -1,3 +1,4 @@
+import { Notes } from "@/components/notes";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -40,6 +41,7 @@ export default async function Detail({
         ))}
       </details>
       {finished(row.status) && <ShareLinks key={id} id={id} />}
+      <section className="grid gap-3"><h2>Note to self</h2><Notes attemptId={id}/></section>
     </AttemptReview>
   );
 }

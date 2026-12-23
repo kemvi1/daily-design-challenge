@@ -7,8 +7,9 @@ export function Navigation() {
     >
       <Link href="/">Home</Link>
       <Link href="/today">Today</Link>
-      <Link href="/history" prefetch={false}>
-        History
+      <Link href="/notebook">Notebook</Link>
+      <Link href="/gallery" prefetch={false}>
+        Gallery
       </Link>
     </nav>
   );

@@ -5,7 +5,7 @@ import { workedDates, latestScore, duration } from "@/lib/history";
 import { Streak } from "@/components/streak";
 import styles from "../today/today.module.css";
 
-export default async function History() {
+export default async function Gallery() {
   await io();
   const db = await createClient();
   const { data, error } = await db
@@ -14,12 +14,12 @@ export default async function History() {
       "id,local_date,status,active_seconds,self_score,brief->>title,brief->>theme,brief->>day_theme,critiques(created_at,total)",
     )
     .order("local_date", { ascending: false });
-  if (error) return <p role="alert">Couldn’t load history. Please reload.</p>;
+  if (error) return <p role="alert">Couldn’t load gallery. Please reload.</p>;
   const dates = workedDates(data);
   return (
     <div className={styles.today}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1>History</h1>
+        <h1>Gallery</h1>
         <strong>{dates.length} of 30 done</strong>
       </div>
       <progress
@@ -52,7 +52,7 @@ export default async function History() {
                 {a.status === "missed" ? (
                   a.title
                 ) : (
-                  <Link prefetch={false} href={`/history/${a.id}`}>
+                  <Link prefetch={false} href={`/gallery/${a.id}`}>
                     {a.title}
                   </Link>
                 )}

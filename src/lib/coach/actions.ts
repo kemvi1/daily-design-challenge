@@ -1,5 +1,7 @@
 "use server";
 
+import { extractNotes } from "./notes";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { buildPacket, type PastResult } from "./packet";
 import { parseScorecard, type Scorecard } from "./parse";
@@ -71,7 +73,7 @@ export async function getCoachPacket(
 export async function saveCritique(
   attemptId: string,
   rawText: string,
-): Promise<{ ok: true; critique: CritiqueRow } | { ok: false; error: string }> {
+): Promise<{ ok: true; notesFailed: boolean; critique: CritiqueRow } | { ok: false; error: string }> {
   const text = rawText.trim();
   if (text.length < 20) return { ok: false, error: "Paste Rex's whole reply." };
   if (text.length > 50_000) return { ok: false, error: "That reply is too long to save." };
@@ -86,5 +88,8 @@ export async function saveCritique(
     .select("id, raw_text, scorecard, total, created_at")
     .single();
   if (error) return { ok: false, error: "Couldn't save. Is this session closed and yours?" };
-  return { ok: true, critique: data as CritiqueRow };
+  const notes = extractNotes(text).map(body => ({ body, attempt_id: attemptId, source: "rex" }));
+  const notesFailed = notes.length > 0 && Boolean((await supabase.from("notes").insert(notes)).error);
+  revalidatePath("/","layout");
+  return { ok: true, notesFailed, critique: data as CritiqueRow };
 }

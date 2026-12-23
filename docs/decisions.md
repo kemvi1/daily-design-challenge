@@ -29,3 +29,7 @@
 | 2026-12-22 | Limit share creation to finished work and updates to revocation. Recheck ownership and attachment membership before signing a download for ten minutes. | The original share policies allowed broader updates. Revoked links must stop issuing new file URLs. |
 | 2026-12-22 | Sign-in is email + password (browser can save it); the email link stays for the first sign-in and forgotten passwords and lands on /settings to set a password. Links never create accounts. | Owner did not want to open an email every time |
 | 2026-12-23 | Signed-in home follows the owner's wireframe (Golos Text; exact sizes in the part 6 task). History is renamed Gallery. Notebook = own memos + Rex's Keep and Biggest risk saved from each critique, in a private `notes` table. | Owner design |
+
+## 2026-12-23 — Signed-in home and private Notebook
+
+Default sign-in now lands on home so learners can review activity before opening today’s challenge. Home previews the newest 20 notes. Gallery and Notebook read the same private notes so edits stay consistent. Shared sessions omit notes.

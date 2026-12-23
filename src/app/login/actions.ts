@@ -25,7 +25,7 @@ export async function signInWithPassword(
     // One message for every failure, so the form never reveals which accounts exist.
     return { status: "error", message: "That email and password didn't match." };
   }
-  redirect("/today");
+  redirect("/");
 }
 
 /**

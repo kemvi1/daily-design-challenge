@@ -44,6 +44,7 @@ export function CoachPanel({
       if (!res.ok) return setError(res.error);
       setCritiques((c) => [...c, res.critique]);
       setReply("");
+      if (res.notesFailed) return setStatus("Critique saved, but Rex’s notes could not be added.");
       setStatus(
         res.critique.scorecard
           ? "Saved. Done for today. 🎉"

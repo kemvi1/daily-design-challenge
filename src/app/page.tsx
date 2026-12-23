@@ -1,15 +1,34 @@
+import { Dashboard } from "./dashboard";
+import { Notes } from "@/components/notes";
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { Navigation } from "@/components/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 
 export default function Home() {
   return (
+    <Suspense>
+      <Landing />
+    </Suspense>
+  );
+}
+async function Landing() {
+  await io();
+  const db = await createClient();
+  const { data } = await db.auth.getClaims();
+  if (data?.claims) {
+    const name = data.claims.user_metadata?.display_name;
+    const { data: days } = await db
+      .from("attempts")
+      .select("local_date,status");
+    return (
+      <Dashboard name={typeof name === "string" ? name.trim() : ""} days={days}>
+        <Notes compact />
+      </Dashboard>
+    );
+  }
+  return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
-      <Suspense>
-        <SignedInNav />
-      </Suspense>
       <h1 className="text-4xl font-semibold tracking-tight">
         Daily Design Challenge
       </h1>
@@ -24,11 +43,4 @@ export default function Home() {
       </Link>
     </main>
   );
-}
-
-async function SignedInNav() {
-  await io();
-  const db = await createClient();
-  const { data } = await db.auth.getClaims();
-  return data?.claims ? <Navigation /> : null;
 }
