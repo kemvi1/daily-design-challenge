@@ -2,19 +2,32 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   workedDates,
+  firstDay,
   latestScore,
   duration,
   listedFile,
 } from "../src/lib/history.ts";
 import { rex } from "../src/lib/rex.ts";
 
-test("progress and streak use only closed and archived sessions", () => {
-  const dates = workedDates(
-    ["assigned", "closed", "paused", "archived", "missed", "in_progress"].map(
-      (status, i) => ({ status, local_date: "2026-12-0" + (i + 1) }),
-    ),
+test("only closed sessions with a design attached count; make-ups count for their day", () => {
+  const link = [{ label: "x", url: "https://x.y" }];
+  const dates = workedDates([
+    { status: "closed", local_date: "2026-12-01", artifacts: link },
+    { status: "closed", local_date: "2026-12-02", artifacts: [] },
+    { status: "archived", local_date: "2026-12-03", artifacts: link },
+    { status: "in_progress", local_date: "2026-12-04", artifacts: link },
+    { status: "missed", local_date: "2026-12-05" },
+    { status: "closed", local_date: "2026-12-07", makeup_for: "2026-12-05", artifacts: link },
+    { status: "closed", local_date: "2026-12-07", makeup_for: "2026-12-01", artifacts: link },
+  ]);
+  assert.deepEqual(dates, ["2026-12-01", "2026-12-05"]);
+  assert.equal(
+    firstDay([
+      { status: "closed", local_date: "2026-12-07", makeup_for: "2026-11-01" },
+      { status: "missed", local_date: "2026-12-02" },
+    ]),
+    "2026-12-02",
   );
-  assert.deepEqual(dates, ["2026-12-02", "2026-12-04"]);
   assert.equal(duration(7200), "120:00");
 });
 test("the newest partial critique supersedes a previous total", () => {

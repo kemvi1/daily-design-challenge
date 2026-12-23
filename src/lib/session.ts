@@ -37,6 +37,8 @@ export type Attempt = {
   user_id: string;
   local_date: string;
   updated_at: string;
+  /** Set on a make-up: the missed date it makes up. */
+  makeup_for?: string | null;
   session_number: number | null;
   status:
     "assigned" | "in_progress" | "paused" | "closed" | "archived" | "missed";

@@ -42,7 +42,10 @@ export default function Today() {
           day: "numeric",
         })}{" "}
         · {b.theme}{" "}
-        {b.day_theme !== b.theme && `(makeup on ${b.day_theme} day)`} · Level{" "}
+        {row.makeup_for
+          ? `· Make-up for ${new Date(row.makeup_for + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
+          : b.day_theme !== b.theme && `(from the queue on ${b.day_theme} day)`}{" "}
+        · Level{" "}
         {b.level}
       </p>
       <h1>{b.title}</h1>
