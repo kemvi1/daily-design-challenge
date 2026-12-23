@@ -9,16 +9,17 @@ test("Monday first, leap year and year rollover", () => {
   assert.equal(monthGrid(2023, 0).indexOf(1), 6);
   assert.equal(monthGrid(2023, 12)[0], 1);
 });
-test("only past finished or missed days get circles", () => {
+test("finished days (today too) are green, past missed days red", () => {
   for (const status of ["closed", "archived", "missed"]) {
-    assert.equal(
-      dayStatus("01", "02", status),
-      status === "missed" ? "missed" : "done",
-    );
-    assert.equal(dayStatus("02", "02", status), null);
+    const done = status === "missed" ? "missed" : "done";
+    assert.equal(dayStatus("01", "02", status), done);
+    assert.equal(dayStatus("02", "02", status), status === "missed" ? null : "done");
     assert.equal(dayStatus("03", "02", status), null);
   }
-  assert.equal(dayStatus("01", "02", "assigned"), null);
+  for (const status of ["assigned", "in_progress", "paused"]) {
+    assert.equal(dayStatus("01", "02", status), null);
+    assert.equal(dayStatus("02", "02", status), null);
+  }
 });
 test("Rex headings, multiline and section boundaries", () => {
   assert.deepEqual(
