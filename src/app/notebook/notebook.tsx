@@ -33,17 +33,28 @@ function ViewSwitch({ similarity }: { similarity: boolean }) {
           toggle.current?.focus();
           setOpen(!open);
         }}
-        className="flex items-center gap-2 py-2"
+        className="flex items-center gap-[.14em] py-2"
       >
-        <span aria-hidden className="flex w-[1.4em] flex-col gap-[.2em]">
-          {[0, 1, 2].map((i) => (
-            <i key={i} className="h-[3px] bg-current" />
+        {/* Measured from the wireframe: 46×23 at 32px text, 3px round-capped lines. */}
+        <svg
+          aria-hidden
+          viewBox="0 0 46 23"
+          className="h-[.72em] w-[1.44em] opacity-80"
+        >
+          {[1.5, 11.5, 21.5].map((y) => (
+            <line
+              key={y}
+              x1={1.5}
+              x2={44.5}
+              y1={y}
+              y2={y}
+              stroke="currentColor"
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
           ))}
-        </span>
+        </svg>
         {similarity ? "Similarity" : "Recent"}
-        <span aria-hidden className="text-lg">
-          ▾
-        </span>
       </button>
       {open && (
         <div className="absolute right-0 grid rounded-xl border border-zinc-300 bg-white p-2 text-xl shadow-md">
