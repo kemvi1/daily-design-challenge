@@ -74,7 +74,7 @@ export function Similarity({ notes }: { notes: DatedNote[] }) {
                 tabIndex={0}
                 aria-label={label + ", " + count}
                 aria-pressed={active === id}
-                className="group cursor-pointer"
+                className="group cursor-pointer outline-none!"
                 onClick={toggle}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -83,31 +83,29 @@ export function Similarity({ notes }: { notes: DatedNote[] }) {
                   }
                 }}
               >
-                <circle
-                  r={r}
-                  fill="#d9d9d9"
-                  strokeWidth={2}
-                  className="group-hover:stroke-zinc-500 group-aria-pressed:stroke-black"
-                />
-                <text textAnchor="middle" fontSize={size} fontWeight={500}>
-                  {lines.map((word, j) => (
+                {/* Pops out a little when chosen; no outline box. */}
+                <g className="origin-center transition-transform duration-200 ease-out [transform-box:fill-box] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] group-aria-pressed:scale-[1.12] group-aria-pressed:drop-shadow-[0_6px_10px_rgba(0,0,0,0.22)] motion-reduce:transition-none">
+                  <circle r={r} fill="#d9d9d9" />
+                  <text textAnchor="middle" fontSize={size} fontWeight={500}>
+                    {lines.map((word, j) => (
+                      <tspan
+                        key={j}
+                        x={0}
+                        y={(j - lines.length / 2) * size * 1.1}
+                      >
+                        {word}
+                      </tspan>
+                    ))}
                     <tspan
-                      key={j}
                       x={0}
-                      y={(j - lines.length / 2) * size * 1.1}
+                      y={size * 1.45}
+                      fontWeight={400}
+                      fontSize={size * 0.82}
                     >
-                      {word}
+                      {count}
                     </tspan>
-                  ))}
-                  <tspan
-                    x={0}
-                    y={size * 1.45}
-                    fontWeight={400}
-                    fontSize={size * 0.82}
-                  >
-                    {count}
-                  </tspan>
-                </text>
+                  </text>
+                </g>
               </g>
             );
           })}
