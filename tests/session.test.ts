@@ -38,7 +38,7 @@ test("reload counts time away except recorded interruptions", () => {
 test("stage boundaries and local midnight", () => {
   assert.deepEqual(
     [0, 2099, 2100, 3000, 6000, 6900, 7200].map((s) => stageAt(s)[0]),
-    ["Frame", "Frame", "Compare", "Build", "Evaluate", "Close", "Close"],
+    ["Frame", "Frame", "Ideate", "Build", "Test", "Reflect", "Reflect"],
   );
   assert.equal(localDate(new Date(2026, 11, 22, 23, 59)), "2026-12-22");
 });

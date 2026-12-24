@@ -1,10 +1,13 @@
+import type { BriefV2 } from "./brief";
+
 export const stages = [
   ["Frame", 0, 35],
-  ["Compare", 35, 50],
+  ["Ideate", 35, 50],
   ["Build", 50, 100],
-  ["Evaluate", 100, 115],
-  ["Close", 115, 120],
+  ["Test", 100, 115],
+  ["Reflect", 115, 120],
 ] as const;
+export type Stage = (typeof stages)[number][0];
 export const limit = 7200;
 export function stageAt(seconds: number) {
   return stages.find(([, , end]) => seconds < end * 60) ?? stages[4];
@@ -17,7 +20,9 @@ export function localDate(date = new Date()) {
 export type Pause = { start: string; end: string | null; reason: string };
 export type Artifact =
   { label: string; url: string } | { label: string; path: string };
-export type Brief = {
+export type Brief = LegacyBrief | BriefV2;
+export type LegacyBrief = {
+  format?: undefined;
   title: string;
   theme: string;
   day_theme: string;

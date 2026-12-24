@@ -1,14 +1,21 @@
-/**
- * Builds the compact "Copy for coach" packet (spec §11, option A+).
- * Pure: no imports, so it can be tested with `node --test`.
- */
+import { blockLines, briefSections } from "../brief.ts";
+import type { Attempt, LegacyBrief } from "../session";
+import {
+  directions,
+  modes,
+  practiceMode,
+  questions,
+  resultQuestion,
+  revisedSuccess,
+  usesV2,
+} from "../worksheet.ts";
 
 export type PacketAttempt = {
   local_date: string;
   session_number: number | null;
   status: string;
-  brief: Record<string, unknown>;
-  worksheet: unknown;
+  brief: Attempt["brief"];
+  worksheet: Attempt["worksheet"];
   artifacts: unknown;
   active_seconds: number;
   pauses: unknown;
@@ -31,7 +38,7 @@ export type PacketInput = {
   history?: PastResult[];
 };
 
-const BRIEF_FIELDS: [string, string][] = [
+const BRIEF_FIELDS: [keyof LegacyBrief, string][] = [
   ["user_moment", "User and moment"],
   ["deliverable", "Deliverable"],
   ["constraints", "Constraints"],
@@ -85,6 +92,43 @@ function artifactLines(artifacts: unknown): string[] {
   });
 }
 
+function worksheetLines({ worksheet: w, artifacts }: PacketAttempt) {
+  const lines: string[] = [];
+  function answer(label: string, value?: string) {
+    if (value?.trim()) lines.push(label, "  " + value.trim());
+  }
+
+  answer(questions.breakdown, w.breakdown);
+  answer(questions.assumption, w.assumption);
+  if (revisedSuccess(w)) {
+    lines.push(
+      questions.success,
+      `  Original (before testing): ${w.success_before_test.trim() || "(blank)"}`,
+      `  Revised: ${w.success?.trim() || "(blank)"}`,
+    );
+  } else {
+    answer(questions.success, w.success);
+  }
+  answer("More assumptions or another explanation", w.frame_extra);
+
+  if (w.direction_kind) lines.push(`Direction: ${directions[w.direction_kind as keyof typeof directions]}`);
+  answer(directions.hmw, w.hmw);
+  answer(directions.north_star, w.north_star);
+  answer(questions.ideas, w.ideas);
+  if (w.method) lines.push(`Method: ${w.method}`);
+  answer("Method notes", w.method_notes);
+  answer(questions.choice, w.choice);
+
+  lines.push(questions.build, ...artifactLines(artifacts));
+  answer("Description", w.build_note);
+  answer(questions.test_task, w.test_task);
+  if (w.evidence_type) lines.push(`Evidence type: ${w.evidence_type}`);
+  answer(resultQuestion(w) ?? "Result", w.result);
+  answer(questions.takeaway, w.takeaway);
+  answer("Notes and sources", w.notes);
+  return lines;
+}
+
 export function buildPacket({ attempt, reviewerNotes, streak, history = [] }: PacketInput): string {
   const b = attempt.brief;
   const minutes = Math.round(attempt.active_seconds / 60);
@@ -93,24 +137,41 @@ export function buildPacket({ attempt, reviewerNotes, streak, history = [] }: Pa
 
   out.push(
     `DDC PACKET · Session ${attempt.session_number ?? "?"} · ${attempt.local_date}`,
-    `Theme: ${b.theme ?? "?"}${b.day_theme && b.day_theme !== b.theme ? ` (made up on a ${b.day_theme} day)` : ""} · Level: ${b.level ?? "?"}`,
+    b.format === 2
+      ? `Theme: ${b.theme} · Day theme: ${b.day_theme} · Level: ${b.level}`
+      : `Theme: ${b.theme ?? "?"}${b.day_theme && b.day_theme !== b.theme ? ` (made up on a ${b.day_theme} day)` : ""} · Level: ${b.level ?? "?"}`,
     `Status: ${attempt.status} · Time worked: ${minutes} min of 120 · Pauses: ${pauses}`,
   );
   if (streak) out.push(`Streak: ${streak} day${streak === 1 ? "" : "s"}`);
 
   out.push("", `BRIEF: ${b.title ?? "(untitled)"}`);
-  for (const [key, label] of BRIEF_FIELDS) {
-    const lines = renderValue(b[key], "  ");
-    if (lines.length) out.push(`${label}:`, ...lines.map((l) => (l.startsWith("  ") ? l : "  " + l)));
+  if (b.format === 2) {
+    const mode = practiceMode(attempt.worksheet);
+    out.push(`Mode: ${modes[mode].label}`, b.practice_label);
+    for (const [key, heading] of briefSections) {
+      out.push(heading, ...b[key].flatMap(blockLines));
+    }
+    out.push(`Assignment: ${b.assignment}`);
+    if (mode === "research" && b.research) {
+      out.push(`Research question: ${b.research.question}`, `Expected evidence: ${b.research.evidence}`);
+    }
+  } else {
+    for (const [key, label] of BRIEF_FIELDS) {
+      const lines = renderValue(b[key], "  ");
+      if (lines.length) out.push(`${label}:`, ...lines.map((l) => (l.startsWith("  ") ? l : "  " + l)));
+    }
   }
 
   out.push("", "REVIEWER NOTES (calibration only; Kevin did not see these):", reviewerNotes?.trim() || "(none)");
 
   out.push("", "KEVIN'S WORK (saved worksheet):");
-  const work = renderValue(attempt.worksheet);
-  out.push(...(work.length ? work : ["(nothing saved)"]));
-
-  out.push("", "ARTIFACTS:", ...artifactLines(attempt.artifacts));
+  if (usesV2(b, attempt.worksheet)) {
+    out.push(...worksheetLines(attempt));
+  } else {
+    const work = renderValue(attempt.worksheet);
+    out.push(...(work.length ? work : ["(nothing saved)"]));
+    out.push("", "ARTIFACTS:", ...artifactLines(attempt.artifacts));
+  }
   if (attempt.self_score !== null && attempt.self_score !== undefined) {
     out.push("", `Self-score: ${attempt.self_score}/50`);
   }

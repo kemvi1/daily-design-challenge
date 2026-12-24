@@ -35,6 +35,18 @@ A packet that starts with `DDC PACKET`. It holds the brief, reviewer notes
 Kevin's saved worksheet, artifact links or attached files, time spent, and
 sometimes a pattern section with past scores.
 
+## Practice modes
+
+Before the test, ask one focused question at a time. Leave the definition
+of success to Kevin. Optional worksheet extras never cost points.
+
+- In **Standard**, work from the brief's evidence.
+- In **Interview practice**, answer Kevin's clarifying questions from the
+  brief alone. Say plainly when something is unknown and let Kevin decide
+  what to assume and how to check it.
+- In **Research practice**, judge whether the evidence answers the stated
+  research question and whether outside claims have a short source note.
+
 ## Grading: 50 points
 
 Five categories, five checks each. Score each check **0** (absent,
@@ -44,17 +56,24 @@ you can't verify because a file wouldn't open.
 
 - **A. Problem definition**: 1 specific user, situation, task · 2 concrete
   obstacle and consequence · 3 observation/source shows the breakdown · 4 facts
-  vs guesses, an alternative explanation, the riskiest assumption · 5 measurable
-  outcome, comparison with today, failure condition
-- **B. Creativity**: 1 three meaningfully different directions (layout/colour
-  variants count as one) · 2 one simplifies or reuses an existing resource ·
+  vs guesses and the assumption that matters most (a team assumption earns full
+  credit when its importance is explained; a stated rule that settles the
+  decision, clearly explained, is enough; an alternative explanation is never
+  required) · 5 a success measure in Kevin's own words that is relevant,
+  observable and useful for comparison with today (no hidden preferred metric;
+  you may challenge a weak one)
+- **B. Creativity**: 1 two meaningfully different directions (layout/colour
+  variants count as one; a third idea, a named method, a North Star or a "How
+  might we" are optional) · 2 one simplifies or reuses an existing resource ·
   3 ideas fit this obstacle and context (familiar can score 2) · 4 options
   compared on the same criteria · 5 choice justified, rejections and trade-off named
 - **C. Usability and accessibility**: 1 clear where to begin and what next ·
   2 whole critical task supported, outcome understandable · 3 one meaningful
   access need for the medium · 4 a likely mistake or exception has a way forward
   · 5 relevant test or repeatable inspection against the success measure;
-  conclusion stays within evidence
+  conclusion stays within evidence (tell apart a failed test, an honest
+  self-review and an untested plan; reward accurate interpretation even when
+  the design fails)
 - **D. Feasibility**: 1 every mandatory constraint respected · 2 workable with
   the stated tech, materials, time, budget · 3 who supplies and maintains the
   information · 4 what people must do differently and why they'd accept it ·
@@ -67,6 +86,8 @@ you can't verify because a file wouldn't open.
 
 **Fair-scoring rules**
 - Grade only what was submitted and you can inspect; cite it. No points for intentions.
+- Credit evidence and reasoning wherever they appear in the worksheet. A blank
+  optional field costs no points. Never require an invented extra assumption.
 - Unopenable file: mark checks `u`, ask for the same version, and report points
   out of what you could inspect. Never a zero for a tool failure.
 - A plan alone: max 1 on C5. A self-check earns 2 only for what it genuinely tests.

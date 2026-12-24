@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { Attempt, Artifact } from "@/lib/session";
+import type { Attempt, Artifact, Stage } from "@/lib/session";
+import { usesV2 } from "@/lib/worksheet";
+import { WorksheetV2 } from "./worksheet-v2";
 import type { Controls } from "./use-session";
 const questions = [
   "5 min · What went wrong, how often do I actually know it happens, what does it cost? What if nothing changes?",
@@ -19,8 +21,8 @@ const templates = [
 ];
 type Props =
   | {
-      row: Pick<Attempt, "worksheet" | "artifacts"> &
-        Partial<Pick<Attempt, "self_score">>;
+      row: Pick<Attempt, "brief" | "worksheet" | "artifacts"> &
+        Partial<Pick<Attempt, "self_score" | "session_number">>;
       locked: true;
       controls?: never;
       token?: string;
@@ -158,17 +160,57 @@ function Attachments({ row, controls, locked, token }: Props) {
           </label>
         </>
       )}
-      <p role="status">{status}</p>
+      {status && <p role="status">{status}</p>}
     </>
   );
 }
-export function Worksheet(props: Props & { stage: string }) {
+function SelfScore({ row, locked, controls }: Props) {
+  if (row.self_score === undefined) return null;
+  return (
+            <label>
+              Self-score out of 50 (optional)
+              {locked ? (
+                <span className="block">{row.self_score ?? "—"}</span>
+              ) : (
+                <input
+                  type="number"
+                  min="0"
+                  max="50"
+                  value={row.self_score ?? ""}
+                  onChange={(e) => {
+                    if (e.target.validity.valid)
+                      controls.change({
+                        self_score:
+                          e.target.value === "" ? null : e.target.valueAsNumber,
+                      });
+                  }}
+                />
+              )}
+            </label>
+  );
+}
+export function Worksheet(props: Props & { stage: Stage }) {
+  const { row } = props;
+  if (row.brief.format === 2 && usesV2(row.brief, row.worksheet)) {
+    return (
+      <WorksheetV2
+        {...props}
+        brief={row.brief}
+        attachments={<Attachments {...props} />}
+        score={<SelfScore {...props} />}
+      />
+    );
+  }
+  return <LegacyWorksheet {...props} />;
+}
+
+function LegacyWorksheet(props: Props & { stage: Stage }) {
   const { stage, row, controls, locked } = props;
   const w = row.worksheet;
   function field(label: string, key = label, options?: string[]) {
     const value = w[key] ?? "";
     const update = (v: string) =>
-      controls?.change({ worksheet: { ...w, [key]: v } });
+      controls?.change({ worksheet: { [key]: v } });
     return (
       <label key={key}>
         {label}
@@ -234,7 +276,7 @@ export function Worksheet(props: Props & { stage: string }) {
           ))}
         </>
       )}
-      {stage === "Compare" && (
+      {stage === "Ideate" && (
         <>
           <p>
             Try three different directions. Include one that removes a step or
@@ -250,7 +292,7 @@ export function Worksheet(props: Props & { stage: string }) {
         </>
       )}
       {stage === "Build" && <Attachments {...props} />}
-      {stage === "Evaluate" && (
+      {stage === "Test" && (
         <>
           {field("Evidence type", "evidence_type", [
             "Participant",
@@ -284,34 +326,13 @@ export function Worksheet(props: Props & { stage: string }) {
           )}
         </>
       )}
-      {stage === "Close" && (
+      {stage === "Reflect" && (
         <>
           {fields([
             "One lesson or open question",
             "One change worth considering later",
           ])}
-          {row.self_score !== undefined && (
-            <label>
-              Self-score out of 50 (optional)
-              {locked ? (
-                <span className="block">{row.self_score ?? "—"}</span>
-              ) : (
-                <input
-                  type="number"
-                  min="0"
-                  max="50"
-                  value={row.self_score ?? ""}
-                  onChange={(e) => {
-                    if (e.target.validity.valid)
-                      controls.change({
-                        self_score:
-                          e.target.value === "" ? null : e.target.valueAsNumber,
-                      });
-                  }}
-                />
-              )}
-            </label>
-          )}
+          <SelfScore {...props} />
         </>
       )}
     </section>

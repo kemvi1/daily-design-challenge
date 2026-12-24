@@ -7,17 +7,24 @@ import {
   stageAt,
   type Attempt,
   type Artifact,
+  type Stage,
 } from "@/lib/session";
+import {
+  missingForFinish,
+  snapshotSuccess,
+  usesV2,
+  type Mode,
+} from "@/lib/worksheet";
 
 type Edit = Partial<Pick<Attempt, "worksheet" | "self_score" | "artifacts">>;
 export type Controls = {
-  start: () => void;
+  start: (mode: Mode) => void;
   change: (edit: Edit) => void;
   attach: (item: Artifact) => void;
   pause: (reason: string) => void;
   resume: () => void;
   close: () => void;
-  save: () => void;
+  openStage: (stage: Stage) => void;
 };
 export function useSession() {
   const [view, setView] = useState<{
@@ -60,11 +67,32 @@ export function useSession() {
       window.location.reload();
       return false;
     }
-    async function start() {
-      if (busy || !today()) return;
+    async function start(mode: Mode) {
+      if (busy || row.status !== "assigned" || !today()) return;
       busy = true;
       note = "Starting…";
       render();
+      // Persist the choice before starting the clock. A stale tab can't
+      // change a mode once the attempt has left the assigned state.
+      if (usesV2(row.brief, row.worksheet)) {
+        const { data, error } = await db
+          .from("attempts")
+          .update({ worksheet: { ...row.worksheet, mode } })
+          .eq("id", row.id)
+          .eq("status", "assigned")
+          .eq("updated_at", row.updated_at)
+          .select("updated_at")
+          .maybeSingle();
+        if (!data) {
+          busy = false;
+          note = error
+            ? "Couldn’t save practice mode. Try again."
+            : "Session changed elsewhere. Reload to see the saved version.";
+          render();
+          return;
+        }
+        row = { ...row, updated_at: data.updated_at };
+      }
       const { data, error } = await db.rpc("start_attempt", {
         p_attempt: row.id,
       });
@@ -76,6 +104,21 @@ export function useSession() {
       }
       tick();
     }
+    function prepareWorksheet(seconds: number, tab?: Stage) {
+      if (
+        !["in_progress", "paused"].includes(row.status) ||
+        !usesV2(row.brief, row.worksheet)
+      ) return false;
+      // Make-ups start directly from the calendar, without a mode picker.
+      const w = row.worksheet.mode
+        ? row.worksheet
+        : { ...row.worksheet, mode: "standard" };
+      const worksheet = snapshotSuccess(w, seconds, tab);
+      if (worksheet === row.worksheet) return false;
+      row = { ...row, worksheet };
+      dirty = true;
+      return true;
+    }
     // Send only one snapshot at a time. Edits made during a request stay in
     // the draft and the next write uses the returned database revision.
     async function save() {
@@ -86,9 +129,10 @@ export function useSession() {
       }
       busy = true;
       window.clearTimeout(debounce);
+      const active_seconds = elapsed(row, Date.now());
+      prepareWorksheet(active_seconds);
       const snapshot = row;
       const { worksheet, artifacts, self_score, pauses, status } = snapshot;
-      const active_seconds = elapsed(snapshot, Date.now());
       note = "Saving…";
       render();
       const { data, error } = await db
@@ -143,6 +187,8 @@ export function useSession() {
         stamp = new Date(now).toISOString();
       const seconds = elapsed(row, now);
       if (seconds >= limit) status = "closed";
+      else if (status === "closed" && missingForFinish(row).length) return;
+      prepareWorksheet(seconds);
       const pauses =
         status === "paused"
           ? [...row.pauses, { start: stamp, end: null, reason }]
@@ -153,14 +199,17 @@ export function useSession() {
       void save();
     }
     function change(edit: Edit) {
+      const seconds = elapsed(row, Date.now());
       if (
         conflict ||
         row.status !== "in_progress" ||
-        elapsed(row, Date.now()) >= limit ||
+        seconds >= limit ||
         !today()
       )
         return;
-      row = { ...row, ...edit };
+      // An edit can arrive across the Test boundary before the next tick.
+      prepareWorksheet(seconds);
+      row = { ...row, ...edit, worksheet: { ...row.worksheet, ...edit.worksheet } };
       dirty = true;
       note = "Unsaved changes";
       render();
@@ -177,7 +226,12 @@ export function useSession() {
       pause: (reason) => transition("paused", reason),
       resume: () => transition("in_progress"),
       close: () => transition("closed"),
-      save,
+      openStage: (stage) => {
+        if (stopped || conflict || !today()) return;
+        const changed = prepareWorksheet(elapsed(row, Date.now()), stage);
+        if (changed || row.status === "in_progress") void save();
+        if (changed) render();
+      },
     };
     function tick() {
       if (stopped || !today() || conflict) return;
@@ -186,14 +240,12 @@ export function useSession() {
         transition("closed");
         return;
       }
-      if (
-        !busy &&
-        Date.now() >= retryAt &&
-        (retryAt > 0 ||
-          (row.status === "in_progress" &&
-            (seconds - row.active_seconds >= 15 ||
-              stageAt(seconds) !== stageAt(row.active_seconds))))
-      )
+      const changed = prepareWorksheet(seconds);
+      const due =
+        row.status === "in_progress" &&
+        (seconds - row.active_seconds >= 15 ||
+          stageAt(seconds) !== stageAt(row.active_seconds));
+      if (changed || (!busy && Date.now() >= retryAt && (retryAt > 0 || due)))
         void save();
       render();
     }

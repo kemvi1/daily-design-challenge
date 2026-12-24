@@ -1,7 +1,13 @@
-import type { Brief } from "@/lib/session";
+import type { Brief, LegacyBrief } from "@/lib/session";
+import { BriefV2View } from "./brief-v2";
 import { rex } from "@/lib/rex";
 import styles from "@/app/today/today.module.css";
-export function BriefView({ b }: { b: Brief }) {
+
+export function BriefContent({ b }: { b: Brief }) {
+  return b.format === 2 ? <BriefV2View b={b} /> : <BriefView b={b} />;
+}
+
+export function BriefView({ b }: { b: LegacyBrief }) {
   return (
     <section className="grid gap-5">
       <div>
